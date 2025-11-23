@@ -8,8 +8,14 @@
 // 1. Temporary local arrays within functions returned
 
 // should have the actual number or character and its type
-struct tokens {
+union tokenData {
+    int nums;
+    char op;
+};
 
+struct token {
+    union tokenData data;
+    int type;
 };
 
 enum Operator {
@@ -33,8 +39,18 @@ int isOperator(char input) {
     return 0;
 }
 
+void printTokens(struct token arrTokens) {
+    if (arrTokens.type == 1) {
+        printf("Token: %d , Type: number \n", arrTokens.data.nums);
+    } else if (arrTokens.type == 2) {
+        printf("Token: %c , Type: operator \n", arrTokens.data.op);
+    } else {
+        printf("Error printing! \n");
+    }
+}
+
 char *getInput(char *input, size_t size) {
-    printf("Please an expression to calculate ('1+2+3'): ");
+    printf("Please an expression to calculate ('1+2+3'): \n");
     if (fgets(input, size, stdin) == NULL) {
         fprintf(stderr, "Error reading input! \n");
         return NULL;
@@ -54,51 +70,71 @@ void calcResult() {
 
 }
 
-char *tokeniseInput(char *inputString) {
+struct token *tokeniseInput(char *inputString) {
     // number if followed by operator, a, whitespace or end of input
     // if the curr char is nums, add to some array nums.
     // else, add operator to another array ops.
     int i;
-    int j = 0;
     int length = strlen(inputString);
 
-    char *tokens;
-    tokens = malloc(length * sizeof(char));
+    struct token *arrTokens;
+    arrTokens = malloc(length * sizeof(struct token));
+    int tokensIndex = 0;
+    
+    char buffer[50];
+    int bufferIndex = 0;
 
     for(i = 0; i < length; i++) {
         if (isdigit(inputString[i])) {
-            // store numbers as 
-            
+            // store numbers 
+            buffer[bufferIndex++] = inputString[i];
+            continue; // if char is a digit, then add to buffer and skip the following
         }
-    } 
-    
+
+        // if char is not digit and buffer not empty, add buffer to tokens
+        if (bufferIndex > 0) {
+            buffer[bufferIndex] = '\0';
+            
+            struct token temp;
+            temp.type = 1;
+            temp.data.nums = atoi(buffer);
+            
+            arrTokens[tokensIndex++] = temp;
+            bufferIndex = 0;
+        }
+        
+        if (inputString[i] == ' ')
+            continue;
+
+        struct token temp;
+        temp.type = 2;
+        temp.data.op = inputString[i];
+        arrTokens[tokensIndex++] = temp;
+    }
+
     if (bufferIndex > 0) {
         buffer[bufferIndex] = '\0';
-        nums[numsIndex++]= atoi(buffer);  // atoi converts string to int (ASCII to int)
-    }
+        struct token temp;
+        temp.type = 1;
+        temp.data.nums = atoi(buffer);
 
-    // use numsIndex since it is at the last index already.
-    // prevents reading the full length which is not utilised.
-    for (j = 0; j < numsIndex; j++) {
-        printf("Number: %d \n", nums[j]);
-    }
-
-    for (k = 0; k < opIndex; k++) {
-        printf("Operators: %c \n", op[k]);
+        arrTokens[tokensIndex++] = temp;
     }
     
-    inputTokenised.numbers = nums;
-    inputTokenised.operations = op;
-    return inputTokenised;
+    int k;
+    for (k = 0; k < tokensIndex; k++) {
+        printTokens(arrTokens[k]);
+    }
+    return arrTokens;
 }
 
 int main() {
     char buffer[100];
     char *userInput = getInput(buffer, sizeof(buffer));
-    struct tokens tokensStruct = tokeniseInput(userInput);
+    struct token *tokensStruct = tokeniseInput(userInput);
 
-    if (tokensStruct.numbers == NULL || tokensStruct.operations == NULL)
-        fprintf(stderr, "Error: Could not read input");
+    // if (tokensStruct.numbers == NULL || tokensStruct.operations == NULL)
+    //     fprintf(stderr, "Error: Could not read input");
     
     // showResult();
     return 0;
