@@ -49,6 +49,38 @@ void printTokens(struct token arrTokens) {
     }
 }
 
+int countNumsAndOps(struct token *tokens, int tokensIndex) {
+    int countNums = 0;
+    int countOps = 0;
+
+    int k;
+    for (k = 0; k < tokensIndex; k++) {
+        if (tokens->type == 1) {
+            countNums++;
+        } else if (tokens->type == 2) {
+            countOps++;
+        }
+    }
+
+    if (countOps >= countNums)
+        return 0;
+    return 1;
+}
+
+int validParentheses(struct token *tokens, int tokensIndex) {
+
+}
+
+int validateTokens(struct token *tokens, int tokensIndex) {
+    // check for irregular expressions, 1++2, numbers with no ops
+    // division by 0
+    // invalid brackets
+    if (countNumsAndOps(tokens, tokensIndex) == 0)
+        return 0;
+
+    return 1;
+}
+
 char *getInput(char *input, size_t size) {
     printf("Please an expression to calculate ('1+2+3'): \n");
     if (fgets(input, size, stdin) == NULL) {
@@ -59,12 +91,6 @@ char *getInput(char *input, size_t size) {
     return input;
 }
 
-int checkValidTokens(int indexNums, int indexOps) {
-    // at least two numbers and one operator
-    if (indexNums > 1 && indexOps > 0)
-        return 1;
-    return 0;
-}
 
 void calcResult() {
 
@@ -103,13 +129,17 @@ struct token *tokeniseInput(char *inputString) {
             bufferIndex = 0;
         }
         
+        // if there is whitespace, skip it
         if (inputString[i] == ' ')
             continue;
-
-        struct token temp;
-        temp.type = 2;
-        temp.data.op = inputString[i];
-        arrTokens[tokensIndex++] = temp;
+        
+        // operator found
+        if (isOperator(inputString[i])){
+            struct token temp;
+            temp.type = 2;
+            temp.data.op = inputString[i];
+            arrTokens[tokensIndex++] = temp;
+        }
     }
 
     if (bufferIndex > 0) {
@@ -121,10 +151,11 @@ struct token *tokeniseInput(char *inputString) {
         arrTokens[tokensIndex++] = temp;
     }
     
-    int k;
-    for (k = 0; k < tokensIndex; k++) {
-        printTokens(arrTokens[k]);
+    if (validateTokens(arrTokens, tokensIndex) == 0) {
+        struct token *temp;
+        return temp;
     }
+
     return arrTokens;
 }
 
