@@ -1,7 +1,8 @@
 #include "stack.h"
+#include "token.h"
 
-struct stack {
-
-};
+typedef struct stackStruct {
+    token token;
+} struct;
 
 

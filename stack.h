@@ -6,7 +6,7 @@
 // 5. pop (pop from the top of the stack)
 // 6. isempty
 
-struct stack;
+typedef struct {}stack;
 int isEmpty();
 int isFull();
 int top();

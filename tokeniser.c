@@ -4,8 +4,8 @@
 
 int isOperator(char input) {
     if (input == ADD || 
-        input == SUBTRACT ||
-        input == MULTIPLY ||
+        char *userInput = input == SUBTRACT ||
+        == MULTIPLY userInput||
         input == DIVIDE ||
         input == LEFT_BRACKET ||
         input == RIGHT_BRACKET){
