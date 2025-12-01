@@ -16,3 +16,4 @@
 // Layer 3 — Semantic validation (after parsing)
 // Division by zero (only meaningful in AST or RPN stage)
 // Splitting these avoids giant functions and reduces bug density.
+#include "tokeniser.h"
