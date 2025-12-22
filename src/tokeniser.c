@@ -1,0 +1,90 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <ctype.h>
+#include "../include/tokeniser.h"
+
+enum TYPE {
+    NUMBER = 1,
+    OPERATOR = 2
+};
+
+int isOperator(char input) {
+    if (input == ADD || 
+        input == SUBTRACT ||
+        input == MULTIPLY ||
+        input == DIVIDE ||
+        input == LEFT_BRACKET ||
+        input == RIGHT_BRACKET){
+        return 1;
+    }
+    return 0;
+}
+
+void printTokens(TokenStream tokenStream) {
+    if (tokenStream.tokens->type == NUMBER) {
+        printf("Token: %d , Type: Number \n", tokenStream.tokens->data.nums);
+    } else if (tokenStream.tokens->type == OPERATOR) {
+        printf("Token: %c , Type: Operator \n", tokenStream.tokens->data.op);
+    } else {
+        printf("Error printing! \n");
+    }
+}
+
+/* Given an input string, turn input into tokens */
+TokenStream tokeniseInput(char *inputString) {
+    int i;
+    int length = strlen(inputString);
+    TokenStream tokenStream;
+    Token *arrTokens;
+    
+    arrTokens = malloc(length * sizeof(Token));
+    int tokensIndex = 0;
+
+    // use buffer to form numbers from digit
+    char buffer[50];
+    int bufferIndex = 0;
+    
+   for (i = 0; i < length; i++) {
+        if (inputString[i] == ' ') {
+            continue;
+        }
+
+        // if current character is digit, skip the rest
+        if (isdigit(inputString[i])){
+            buffer[bufferIndex++] = inputString[i];
+            continue;
+        }
+        
+        // if buffer not empty, turn buffer to number and add to tokens
+        if (bufferIndex > 0) {
+            buffer[bufferIndex] = '\0';
+            
+            Token tmp;
+            tmp.type = NUMBER;
+            tmp.data.nums = atoi(buffer);
+            arrTokens[tokensIndex++] = tmp;
+            bufferIndex = 0;
+        }
+        
+        // if curr char is operator
+        if (isOperator(inputString[i])) {
+            Token tmp;
+            tmp.type = OPERATOR;
+            tmp.data.op = inputString[i];
+            arrTokens[tokensIndex++] = tmp;
+        }
+    }
+    
+    // at the end of inputString, if buffer not empty
+    if (bufferIndex > 0) {
+        buffer[bufferIndex] = '\0';
+        Token tmp;
+        tmp.type = NUMBER;
+        tmp.data.nums = atoi(buffer);
+        arrTokens[tokensIndex++] = tmp;
+    }
+    tokenStream.tokens = arrTokens;
+    tokenStream.length = tokensIndex;
+    return tokenStream;
+}

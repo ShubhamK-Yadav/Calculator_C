@@ -12,6 +12,11 @@ typedef struct token {
     union tokenData data;
 } Token;
 
+typedef struct tokenStream {
+    struct token *tokens;
+    int length;
+} TokenStream;
+
 enum Operator {
     ADD = '+',
     SUBTRACT = '-',
@@ -22,7 +27,7 @@ enum Operator {
 };
 
 int isOperator(char input);
-void printTokens(Token arrTokens);
-struct token *tokeniseInput(char *inputString);
+void printTokens(TokenStream tokenStream);
+TokenStream tokeniseInput(char *inputString);
 
 #endif

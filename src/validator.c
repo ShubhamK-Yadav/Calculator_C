@@ -17,8 +17,8 @@
 // Division by zero (only meaningful in AST or RPN stage)
 // Splitting these avoids giant functions and reduces bug density.
 
-#include "tokeniser.h"
-#include "validator.h"
+#include "../include/tokeniser.h"
+#include "../include/validator.h"
 
 // syntax structure
 int checkSyntaxStructure(Token *tokens, int tokenIndex) {

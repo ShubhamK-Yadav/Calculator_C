@@ -5,7 +5,7 @@
 
 // TODO: Create a true calculator:
 // Tasks:
-// 1. Temporary local arrays within functions returned
+// 1. Check parentheses -> invalid if )(), etc
 
 // should have the actual number or character and its type
 union tokenData {
@@ -14,8 +14,8 @@ union tokenData {
 };
 
 struct token {
-    union tokenData data;
     int type;
+    union tokenData data;
 };
 
 enum Operator {
@@ -68,7 +68,8 @@ int countNumsAndOps(struct token *tokens, int tokensIndex) {
 }
 
 int validParentheses(struct token *tokens, int tokensIndex) {
-
+    // check if the parentheses are valid
+    // use stack?
 }
 
 int validateTokens(struct token *tokens, int tokensIndex) {
