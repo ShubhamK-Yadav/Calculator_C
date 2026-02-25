@@ -4,8 +4,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum TYPE { NUMBER = 0, OPERATOR = 1 };
-
 int isOperator(char input) {
     if (input == ADD || input == SUBTRACT || input == MULTIPLY ||
         input == DIVIDE || input == LEFT_BRACKET || input == RIGHT_BRACKET) {
@@ -15,12 +13,18 @@ int isOperator(char input) {
 }
 
 void printTokens(TokenStream tokenStream) {
-    if (tokenStream.tokens->type == NUMBER) {
-        printf("Token: %d , Type: Number \n", tokenStream.tokens->data.nums);
-    } else if (tokenStream.tokens->type == OPERATOR) {
-        printf("Token: %c , Type: Operator \n", tokenStream.tokens->data.op);
-    } else {
-        printf("Error printing! \n");
+    int i;
+    int len = tokenStream.length;
+
+    for (i = 0; i < len; i++) {
+        Token currToken = tokenStream.tokens[i];
+        if (currToken.type == NUMBER) {
+            printf("Token: %d , Type: Number \n", currToken.data.nums);
+        } else if (currToken.type == OPERATOR) {
+            printf("Token: %c , Type: Operator \n", currToken.data.op);
+        } else {
+            printf("Error printing! \n");
+        }
     }
 }
 
@@ -34,7 +38,7 @@ TokenStream tokeniseInput(char *inputString) {
     arrTokens = malloc(length * sizeof(Token));
     int tokensIndex = 0;
 
-    // use buffer to form numbers from digit
+    /* use buffer to form numbers from digit */
     char buffer[50];
     int bufferIndex = 0;
 
@@ -43,13 +47,13 @@ TokenStream tokeniseInput(char *inputString) {
             continue;
         }
 
-        // if current character is digit, skip the rest
+        /* if current character is digit, skip the rest */
         if (isdigit(inputString[i])) {
             buffer[bufferIndex++] = inputString[i];
             continue;
         }
 
-        // if buffer not empty, turn buffer to number and add to tokens
+        /* if buffer not empty, turn buffer to number and add to tokens */
         if (bufferIndex > 0) {
             buffer[bufferIndex] = '\0';
 
@@ -60,7 +64,7 @@ TokenStream tokeniseInput(char *inputString) {
             bufferIndex = 0;
         }
 
-        // if curr char is operator
+        /* if curr char is operator */
         if (isOperator(inputString[i])) {
             Token tmp;
             tmp.type = OPERATOR;
@@ -69,7 +73,7 @@ TokenStream tokeniseInput(char *inputString) {
         }
     }
 
-    // at the end of inputString, if buffer not empty
+    /* End of string, if buffer is not empty, tokenise it */
     if (bufferIndex > 0) {
         buffer[bufferIndex] = '\0';
         Token tmp;

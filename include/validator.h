@@ -16,4 +16,12 @@
 // Layer 3 — Semantic validation (after parsing)
 // Division by zero (only meaningful in AST or RPN stage)
 // Splitting these avoids giant functions and reduces bug density.
+#ifndef VALIDATOR_H
+#define VALIDATOR_H
 #include "tokeniser.h"
+
+int isLeftParenth(Token token);
+int isRightParenth(Token token);
+int isBinaryOperator(Token token);
+int checkSyntaxStructure(TokenStream stream);
+#endif

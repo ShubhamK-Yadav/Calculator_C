@@ -2,13 +2,18 @@
 #ifndef TOKENISER_H
 #define TOKENISER_H
 
+typedef enum {
+    NUMBER,
+    OPERATOR
+} TokenType;
+
 union tokenData {
     int nums;
     char op;
 };
 
 typedef struct token {
-    int type;
+    TokenType type;
     union tokenData data;
 } Token;
 
