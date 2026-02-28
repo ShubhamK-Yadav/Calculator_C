@@ -2,6 +2,7 @@
 #include "../include/validator.h"
 #include "../include/tokeniser.h"
 
+/* Helper functions */
 int isLeftParenth(Token token) {
     return token.type == OPERATOR && token.data.op == '(';
 }
@@ -25,7 +26,6 @@ int isBinaryOperator(Token token) {
  */
 int checkSyntaxStructure(TokenStream stream) {
     int len = stream.length;
-    printf("Stream Length: %d \n", len);
     if (len == 0) return 0;
 
 
@@ -38,7 +38,7 @@ int checkSyntaxStructure(TokenStream stream) {
 
         if (expectedValue) {
             if (currToken.type == NUMBER) {
-                expectedValue = 0;
+                expectedValue = 0;  // expect an operator
             }
             else if (isLeftParenth(currToken)) {
                 parenthCount++;
@@ -56,7 +56,7 @@ int checkSyntaxStructure(TokenStream stream) {
                 expectedValue = 1;
             }
             else {
-                return 0;
+                return 0; // error: shouldn't be anything else
             }
         }
     }

@@ -6,9 +6,9 @@
 // 5. pop (pop from the top of the stack)
 // 6. isempty
 
-typedef struct {}stack;
-int isEmpty();
-int isFull();
-int top();
-int push();
-int pop();
+/* typedef struct {}stack; */
+/* int isEmpty(); */
+/* int isFull(); */
+/* int top(); */
+/* int push(); */
+/* int pop(); */

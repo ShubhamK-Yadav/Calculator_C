@@ -4,6 +4,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+/*
+ * Helper function: defines Operators
+ */
 int isOperator(char input) {
     if (input == ADD || input == SUBTRACT || input == MULTIPLY ||
         input == DIVIDE || input == LEFT_BRACKET || input == RIGHT_BRACKET) {
@@ -12,6 +15,9 @@ int isOperator(char input) {
     return 0;
 }
 
+/*
+ * Print tokens in the tokenStream whilst showing their type.
+ */
 void printTokens(TokenStream tokenStream) {
     int i;
     int len = tokenStream.length;
