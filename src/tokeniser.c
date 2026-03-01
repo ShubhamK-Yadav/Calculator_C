@@ -5,7 +5,7 @@
 #include <string.h>
 
 /*
- * Helper function: defines Operators
+ * Helper function: defines Operators (enum in header file)
  */
 int isOperator(char input) {
     if (input == ADD || input == SUBTRACT || input == MULTIPLY ||

@@ -1,20 +1,19 @@
-#include <stdio.h>
 #include "../include/validator.h"
 #include "../include/tokeniser.h"
 
 /* Helper functions */
 int isLeftParenth(Token token) {
-    return token.type == OPERATOR && token.data.op == '(';
+    return token.type == OPERATOR && token.data.op == LEFT_BRACKET;
 }
 
 int isRightParenth(Token token) {
-    return token.type == OPERATOR && token.data.op == ')';
+    return token.type == OPERATOR && token.data.op == RIGHT_BRACKET;
 }
 
 int isBinaryOperator(Token token) {
-    return token.type == OPERATOR &&
-        token.data.op != '(' &&
-        token.data.op != ')';
+    return (token.type == OPERATOR &&
+            token.data.op != LEFT_BRACKET &&
+            token.data.op != RIGHT_BRACKET);
 }
 
 /*

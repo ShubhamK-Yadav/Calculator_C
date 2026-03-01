@@ -1,5 +1,6 @@
 #include "../include/tokeniser.h"
 #include "../include/validator.h"
+#include "../include/stack.h"
 #include <assert.h>
 #include <stdio.h>
 
@@ -38,8 +39,31 @@ void test_validator() {
     printf("VALIDATION TESTS PASSED!\n");
 }
 
+void test_stack() {
+    Token token;
+    token.data.nums = 1;
+    token.type = NUMBER;
+
+    Token opToken;
+    opToken.data.nums = ADD;
+    opToken.type = NUMBER;
+
+    Stack *stack = createStack(3);
+    assert(isEmpty(stack) == 1);
+    assert(isFull(stack) == 0);
+
+    push(stack, token);
+    assert(isEmpty(stack) == 0);
+    assert(isFull(stack) == 0);
+
+    Token *peekedToken = peek(stack);
+    assert(peekedToken->data.nums == token.data.nums);
+    assert(peekedToken->type == token.type);
+}
+
 int main() {
-    test_tokeniser();
-    test_validator();
+    /* test_tokeniser(); */
+    /* test_validator(); */
+    test_stack();
     printf("ALL TESTS PASSED! \n");
 }

@@ -5,10 +5,21 @@
 // 4. push (push to top of the stack)
 // 5. pop (pop from the top of the stack)
 // 6. isempty
+#ifndef STACK_H
+#define STACK_H
 
-/* typedef struct {}stack; */
-/* int isEmpty(); */
-/* int isFull(); */
-/* int top(); */
-/* int push(); */
-/* int pop(); */
+#include "../include/tokeniser.h"
+
+typedef struct stack {
+    Token *items;
+    int top;
+    int capacity;
+} Stack ;
+
+Stack *createStack(int capacity);
+int isEmpty(Stack *stack);
+int isFull(Stack *stack);
+int push(Stack *stack, Token token);
+Token *pop(Stack *stack);
+Token *peek(Stack *stack);
+#endif

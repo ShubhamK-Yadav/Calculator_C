@@ -18,9 +18,10 @@ char *getInput(char *input, size_t size) {
     return input;
 }
 
-unsigned int calcResult(TokenStream *stream) {
+// FLAW: Parentheses breaks the entire logic. No crash but breaks it.
+int calcResult(TokenStream *stream) {
     int i;
-    int len = stream.length;
+    int len = stream->length;
 
     // Valid exp: "1+2"
     for (i = 0; i < len; i++) {
@@ -33,24 +34,27 @@ unsigned int calcResult(TokenStream *stream) {
             unsigned int value;
 
             switch (currToken.data.op){
-            case '+':
+            case ADD:
                 value = prevToken->data.nums + nextToken->data.nums;
+                nextToken->data.nums = value;
                 break;
-            case '-':
+            case SUBTRACT:
                 value = prevToken->data.nums - nextToken->data.nums;
+                nextToken->data.nums = value;
                 break;
-            case '*':
+            case MULTIPLY:
                 value = prevToken->data.nums * nextToken->data.nums;
+                nextToken->data.nums = value;
                 break;
-            case '/':
+            case DIVIDE:
                 value = prevToken->data.nums / nextToken->data.nums;
+                nextToken->data.nums = value;
                 break;
             }
-            nextToken->data.nums = value;
             printf("Next Token value: %d \n", nextToken->data.nums);
         }
     }
-    return stream.tokens[len-1].data.nums;
+    return stream->tokens[len-1].data.nums;
 }
 
 int main() {
@@ -61,7 +65,7 @@ int main() {
 
     if (valid) {
         printf("The expression is valid! \n");
-        unsigned int result = calcResult(&stream);
+        int result = calcResult(&stream);
 
         printf("Result: %d \n", result);
     } else {
