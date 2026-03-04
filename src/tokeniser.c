@@ -15,10 +15,20 @@ int isOperator(char input) {
     return 0;
 }
 
+void printToken(Token *token) {
+        if (token->type == NUMBER) {
+            printf("Token: %d , Type: Number \n \n", token->data.nums);
+        } else if (token->type == OPERATOR) {
+            printf("Token: %c , Type: Operator \n \n", token->data.op);
+        } else {
+            printf("Error printing! \n");
+        }
+}
+
 /*
  * Print tokens in the tokenStream whilst showing their type.
  */
-void printTokens(TokenStream tokenStream) {
+void printAllTokens(TokenStream tokenStream) {
     int i;
     int len = tokenStream.length;
 

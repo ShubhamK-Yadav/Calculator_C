@@ -11,15 +11,16 @@
 #include "../include/tokeniser.h"
 
 typedef struct stack {
-    Token *items;
     int top;
     int capacity;
+    Token *items;
 } Stack ;
 
 Stack *createStack(int capacity);
-int isEmpty(Stack *stack);
-int isFull(Stack *stack);
-int push(Stack *stack, Token token);
+int printStack(Stack *stack);
+int isStackEmpty(Stack *stack);
+int isStackFull(Stack *stack);
+int push(Stack *stack, Token *token);
 Token *pop(Stack *stack);
 Token *peek(Stack *stack);
 #endif

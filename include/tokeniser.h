@@ -32,7 +32,8 @@ enum Operator {
 };
 
 int isOperator(char input);
-void printTokens(TokenStream tokenStream);
+void printToken(Token *token);
+void printAllTokens(TokenStream tokenStream);
 TokenStream tokeniseInput(char *inputString);
 
 #endif

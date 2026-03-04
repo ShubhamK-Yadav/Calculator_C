@@ -4,6 +4,7 @@
 
 #include "../include/validator.h"
 #include "../include/tokeniser.h"
+#include "../include/queue.h"
 
 // TODO: Parse the expression in order of BODMAS.
 // TODO: Shunting Yard Algorithm with Reverse Polish Notation.
@@ -18,43 +19,110 @@ char *getInput(char *input, size_t size) {
     return input;
 }
 
-// FLAW: Parentheses breaks the entire logic. No crash but breaks it.
-int calcResult(TokenStream *stream) {
-    int i;
+/* Helper function to establish operator precedence through priority vals
+ */
+int getPriority(char op) {
+    switch (op) {
+        case MULTIPLY:
+            return 4;
+        case DIVIDE:
+            return 3;
+        case ADD:
+            return 2;
+        case SUBTRACT:
+            return 1;
+    }
+    return 0;
+}
+
+/*  Shunting Yard Algorithm
+    All numbers are immediately enqueued to the output queue.- When operator,
+    if open parentheses push to stack but if closing parentheses then pop off
+    the stack from stack in order of precedence and enqueue until matching open parentheses
+
+    Parentheses are not added to the output queue
+
+    Otherwise we compare the precedence of the current operator to the
+    operator on top of the stack
+
+    If the top of the stack has higher precedence,
+    pop from stack and enqueue on the queue then push the current
+    operator to the stack.
+*/
+int hasHigherOrEqualPrecedence(Stack *stack, char op) {
+    if (isStackEmpty(stack)) return 0;
+
+    return getPriority(peek(stack)->data.op) >= getPriority(op);
+}
+
+Queue *shuntingYard(TokenStream *stream, Stack *stack, Queue *queue) {
+    Token *tokens = stream->tokens;
     int len = stream->length;
 
-    // Valid exp: "1+2"
-    for (i = 0; i < len; i++) {
-        Token currToken = stream->tokens[i];
+    for (int i = 0; i < len; i++) {
+        Token *currToken = &tokens[i];
 
-        if (currToken.type == OPERATOR) {
-            // Use pointers instead of copies of tokens.]
-            Token *prevToken = &stream->tokens[i - 1];
-            Token *nextToken = &stream->tokens[i+1];
-            unsigned int value;
-
-            switch (currToken.data.op){
-            case ADD:
-                value = prevToken->data.nums + nextToken->data.nums;
-                nextToken->data.nums = value;
-                break;
-            case SUBTRACT:
-                value = prevToken->data.nums - nextToken->data.nums;
-                nextToken->data.nums = value;
-                break;
-            case MULTIPLY:
-                value = prevToken->data.nums * nextToken->data.nums;
-                nextToken->data.nums = value;
-                break;
-            case DIVIDE:
-                value = prevToken->data.nums / nextToken->data.nums;
-                nextToken->data.nums = value;
-                break;
-            }
-            printf("Next Token value: %d \n", nextToken->data.nums);
+        /* If number, enqueue it immediately */
+        if (currToken->type == NUMBER) {
+            enqueue(queue, currToken);
+            continue;
         }
+
+        char op = currToken->data.op;
+
+        /* If Left Bracket, push to stack */
+        if (op == LEFT_BRACKET) {
+            push(stack, currToken);
+            continue;
+        }
+
+        /* If Right Bracket, pop until Left Bracket */
+        if (op == RIGHT_BRACKET) {
+              while (!isStackEmpty(stack) &&
+                     peek(stack)->data.op != LEFT_BRACKET) {
+                  enqueue(queue, pop(stack));
+              }
+
+              /* Discard '(' */
+              if (!isStackEmpty(stack) &&
+                  peek(stack)->data.op == LEFT_BRACKET) {
+
+                  pop(stack);
+              }
+              continue;
+        }
+
+        /* If Operator otherwise, check higher precedence */
+        while (!isStackEmpty(stack) &&
+               getPriority(peek(stack)->data.op) >
+               getPriority(op)) {
+            enqueue(queue, pop(stack));
+        }
+        push(stack, currToken);
     }
-    return stream->tokens[len-1].data.nums;
+
+    /* Clean up the stack after end of tokens */
+    while (!isStackEmpty(stack)) {
+        enqueue(queue, pop(stack));
+    }
+
+    printf("\n");
+    printf("Final resulting stack and queue \n");
+    printStack(stack);
+    printf("\n");
+    printQueue(queue);
+    printf("\n");
+    return queue;
+}
+
+Queue *outputRPN(TokenStream *stream) {
+
+    Stack *stack = createStack(stream->length);
+    Queue *outputQueue = createQueue(stream->length);
+
+    shuntingYard( stream, stack, outputQueue);
+
+    return NULL;
 }
 
 int main() {
@@ -65,9 +133,7 @@ int main() {
 
     if (valid) {
         printf("The expression is valid! \n");
-        int result = calcResult(&stream);
-
-        printf("Result: %d \n", result);
+        outputRPN(&stream);
     } else {
         printf("Invalid Expression! Please provide a valid expression (1+2-3) \n");
     }

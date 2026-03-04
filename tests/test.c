@@ -48,7 +48,7 @@ void test_stack() {
     opToken.data.nums = ADD;
     opToken.type = NUMBER;
 
-    Stack *stack = createStack(3);
+    Stack *stack = createStack(2);
     assert(isEmpty(stack) == 1);
     assert(isFull(stack) == 0);
 
@@ -59,6 +59,8 @@ void test_stack() {
     Token *peekedToken = peek(stack);
     assert(peekedToken->data.nums == token.data.nums);
     assert(peekedToken->type == token.type);
+
+    push(stack, opToken);
 }
 
 int main() {
