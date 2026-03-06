@@ -7,7 +7,6 @@
 #include "../include/queue.h"
 
 // TODO: Parse the expression in order of BODMAS.
-// TODO: Shunting Yard Algorithm with Reverse Polish Notation.
 
 char *getInput(char *input, size_t size) {
     printf("Please provide an expression to calculate ('1+2+3'): \n");
@@ -35,6 +34,13 @@ int getPriority(char op) {
     return 0;
 }
 
+int hasHigherOrEqualPrecedence(Stack *stack, char op) {
+    if (isStackEmpty(stack)) return 0;
+
+    return getPriority(peek(stack)->data.op) >= getPriority(op);
+}
+
+
 /*  Shunting Yard Algorithm
     All numbers are immediately enqueued to the output queue.- When operator,
     if open parentheses push to stack but if closing parentheses then pop off
@@ -49,12 +55,6 @@ int getPriority(char op) {
     pop from stack and enqueue on the queue then push the current
     operator to the stack.
 */
-int hasHigherOrEqualPrecedence(Stack *stack, char op) {
-    if (isStackEmpty(stack)) return 0;
-
-    return getPriority(peek(stack)->data.op) >= getPriority(op);
-}
-
 Queue *shuntingYard(TokenStream *stream, Stack *stack, Queue *queue) {
     Token *tokens = stream->tokens;
     int len = stream->length;
@@ -105,24 +105,69 @@ Queue *shuntingYard(TokenStream *stream, Stack *stack, Queue *queue) {
     while (!isStackEmpty(stack)) {
         enqueue(queue, pop(stack));
     }
-
-    printf("\n");
-    printf("Final resulting stack and queue \n");
-    printStack(stack);
-    printf("\n");
-    printQueue(queue);
-    printf("\n");
     return queue;
 }
 
 Queue *outputRPN(TokenStream *stream) {
-
     Stack *stack = createStack(stream->length);
     Queue *outputQueue = createQueue(stream->length);
 
-    shuntingYard( stream, stack, outputQueue);
+    outputQueue = shuntingYard( stream, stack, outputQueue);
+    /* Stack no longer needed */
+    free(stack);
 
-    return NULL;
+    /* printQueue(outputQueue); */
+    return outputQueue;
+}
+
+Token calculate(int firstOperand, int secondOperand, char operator) {
+    Token tmp;
+    tmp.type = NUMBER;
+    signed int result;
+
+    switch (operator) {
+        case ADD:
+            result = firstOperand + secondOperand;
+            tmp.data.nums = result;
+            break;
+        case SUBTRACT:
+            result = firstOperand - secondOperand;
+            tmp.data.nums = result;
+            break;
+        case MULTIPLY:
+            result = firstOperand * secondOperand;
+            tmp.data.nums = result;
+            break;
+        case DIVIDE:
+            result = secondOperand / firstOperand;
+            tmp.data.nums = result;
+            break;
+    }
+
+    return tmp;
+}
+
+int postfixStackEvaluator(Queue *postFixQueue) {
+    Stack *evaluatorStack = createStack(postFixQueue->capacity);
+
+    while (!isQueueEmpty(postFixQueue)) {
+        Token *curr = dequeue(postFixQueue);
+
+        if (curr->type == NUMBER) {
+            push(evaluatorStack, curr);
+        } else if (curr->type == OPERATOR){
+            int first = pop(evaluatorStack)->data.nums;
+            int second = pop(evaluatorStack)->data.nums;
+            char operator = curr->data.op;
+
+            Token result = calculate(first, second, operator);
+            push(evaluatorStack, &result);
+        }
+    }
+    int result = pop(evaluatorStack)->data.nums;
+    free(postFixQueue);
+    free(evaluatorStack);
+    return result;
 }
 
 int main() {
@@ -133,7 +178,9 @@ int main() {
 
     if (valid) {
         printf("The expression is valid! \n");
-        outputRPN(&stream);
+        Queue *rpnQueue = outputRPN(&stream);
+        int result = postfixStackEvaluator(rpnQueue);
+        printf("Calculated result = %d \n", result);
     } else {
         printf("Invalid Expression! Please provide a valid expression (1+2-3) \n");
     }

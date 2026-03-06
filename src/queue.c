@@ -45,7 +45,7 @@ int printQueue(Queue *queue) {
 }
 
 int isQueueEmpty(Queue *queue) {
-    return queue->head == -1 || queue->tail == -1;
+    return queue->head == -1 || queue->head > queue->tail;
 }
 
 int isQueueFull(Queue *queue) {
@@ -62,14 +62,17 @@ int enqueue(Queue *queue, Token *token) {
         ++queue->head;
     }
     queue->items[++queue->tail] = *token;
-    /* printf("Token enqueued to the Queue! \n"); */
-    /* printToken(token); */
     return 1;
 }
 
 /* Dequeue pops item from the front of the queue. */
 Token *dequeue(Queue *queue) {
-    return NULL;
+    if (isQueueEmpty(queue)) {
+        printf("Queue is Empty! Nothing to dequeue");
+        return NULL;
+    }
+
+    return &queue->items[queue->head++];
 }
 
 Token *head(Queue *queue) {

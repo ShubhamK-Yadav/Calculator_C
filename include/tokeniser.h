@@ -8,8 +8,8 @@ typedef enum {
 } TokenType;
 
 union tokenData {
-    int nums;
     char op;
+    signed int nums;
 };
 
 typedef struct token {

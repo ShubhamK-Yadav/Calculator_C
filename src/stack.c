@@ -60,26 +60,25 @@ int push(Stack *stack, Token *token) {
 
     // pre-increment because top value should increase before the item is returned
     stack->items[++stack->top] = *token;
-    /* printf("Token pushed to the Stack! \n"); */
-    /* printToken(token); */
     return 1;
 }
 
 Token *pop(Stack *stack) {
     if (isStackEmpty(stack)) {
-        printf("Stack is Empty! Nothing to pop");
+        printf("Stack is Empty! Nothing to pop \n");
         return NULL;
     }
 
     // Return the indexed item but update top with top-- for new stack->top
     // item.
-    printf("Popping Token from Stack! Token: %c \n", peek(stack)->data.op);
+    /* printf("Popping Token from Stack! \n"); */
+    /* printToken(peek(stack)); */
     return &stack->items[stack->top--];
 }
 
 Token *peek(Stack *stack) {
     if (isStackEmpty(stack)) {
-        printf("Stack is Empty! Nothing to peek");
+        printf("Stack is Empty! Nothing to peek \n");
         return NULL;
     }
 
